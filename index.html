@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>i-CON Smart Madrasa ERP | Live Interactive Demo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins & Manjari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            950: '#022c22',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'Manjari', 'sans-serif'],
+                        mal: ['Manjari', 'Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body, button, input, select, textarea {
+            font-family: 'Poppins', 'Manjari', sans-serif;
+            line-height: 1.55;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button, input, select, textarea {
+            background-color: transparent;
+        }
+        html[lang="ml"] body {
+            letter-spacing: 0.01em;
+        }
+        .islamic-pattern {
+            background-color: #064e3b;
+            background-image: radial-gradient(rgba(251, 191, 36, 0.14) 1px, transparent 1px), radial-gradient(rgba(251, 191, 36, 0.08) 1px, #064e3b 1px);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            70% { transform: scale(1.08); opacity: 0; }
+            100% { transform: scale(0.95); opacity: 0; }
+        }
+        .pulse-dot::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            background-color: #10b981;
+            animation: pulse-ring 2s infinite;
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+            #receiptPrintArea { position: fixed; left: 0; top: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-28">
+
+    <!-- Top Live Announcement Ticker -->
+    <div class="bg-amber-500 text-emerald-950 text-xs sm:text-sm font-semibold py-1.5 px-3 flex items-center justify-center gap-2 shadow-sm">
+        <span class="bg-emerald-900 text-amber-300 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full font-bold shrink-0" data-i18n="notice_badge">അറിയിപ്പ്</span>
+        <p id="liveNoticeText" class="truncate">അർദ്ധവാർഷിക പരീക്ഷ ടൈംടേബിൾ പ്രസിദ്ധീകരിച്ചു. ഫീസ് കുടിശ്ശികയുള്ളവർ വെള്ളിയാഴ്ചയ്ക്ക് മുമ്പ് അടയ്ക്കുക.</p>
+    </div>
+
+    <!-- Main Brand Header -->
+    <header class="islamic-pattern text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-emerald-950 font-extrabold text-xl shadow-md border border-amber-200 shrink-0">
+                    <i data-lucide="book-open-check" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-tight text-white">i-CON <span class="text-amber-400">Smart Madrasa</span></h1>
+                        <span class="hidden sm:inline-block text-[10px] bg-emerald-800/90 border border-amber-400/40 text-amber-300 px-2 py-0.5 rounded-full font-semibold">LIVE DEMO</span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-emerald-200 leading-tight" data-i18n="madrasa_name">മർകസുൽ ഹുദാ സുന്നി മദ്രസ • കൊണ്ടോട്ടി</p>
+                </div>
+            </div>
+
+            <!-- Right Controls: Language Toggle & Login Preview -->
+            <div class="flex items-center gap-2">
+                <button onclick="openLoginModal()" class="hidden md:flex items-center gap-1.5 bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 border border-emerald-600/60 px-3 py-1.5 rounded-xl text-xs font-medium transition">
+                    <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span data-i18n="login_preview_btn">ലോഗിൻ സ്ക്രീൻ</span>
+                </button>
+
+                <!-- Bilingual Switcher -->
+                <button id="langToggleBtn" onclick="toggleLanguage()" class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm shadow-md transition active:scale-95">
+                    <i data-lucide="languages" class="w-4 h-4"></i>
+                    <span id="langToggleLabel">English</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Guided Role Switcher Bar (No Login Barrier) -->
+        <div class="bg-emerald-950/90 border-t border-emerald-800/80 px-3 py-2.5">
+            <div class="max-w-5xl mx-auto">
+                <div class="flex items-center justify-between mb-1.5 px-1">
+                    <span class="text-[11px] text-amber-300/90 font-semibold flex items-center gap-1">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span data-i18n="role_guide_text">ഡെമോ പരിശോധിക്കാൻ താഴെ കാണുന്ന വിഭാഗങ്ങൾ തിരഞ്ഞെടുക്കുക:</span>
+                    </span>
+                    <button onclick="openLoginModal()" class="md:hidden text-[11px] text-emerald-200 underline flex items-center gap-1">
+                        <i data-lucide="key-round" class="w-3 h-3 text-amber-400"></i>
+                        <span data-i18n="login_short">ലോഗിൻ</span>
+                    </button>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+                    <button onclick="switchRole('ustad')" id="roleBtn-ustad" class="role-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition shadow-sm bg-amber-400 text-emerald-950">
+                        <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate" data-i18n="role_ustad">ഉസ്താദ് പോർട്ടൽ</span>
+                    </button>
+                    <button onclick="switchRole('parent')" id="roleBtn-parent" class="role-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition bg-emerald-900/90 text-emerald-100 hover:bg-emerald-800 border border-emerald-700/70">
+                        <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate" data-i18n="role_parent">രക്ഷിതാവ് / കുട്ടി</span>
+                    </button>
+                    <button onclick="switchRole('sadr')" id="roleBtn-sadr" class="role-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition bg-emerald-900/90 text-emerald-100 hover:bg-emerald-800 border border-emerald-700/70">
+                        <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate" data-i18n="role_sadr">സദർ ഉസ്താദ് / അഡ്മിൻ</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-4 space-y-5">
+
+        <!-- ========================================================= -->
+        <!-- 1. USTAD PORTAL VIEW                                      -->
+        <!-- ========================================================= -->
+        <section id="view-ustad" class="space-y-4">
+            <!-- Ustad Profile Selector Card -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200" data-i18n="ustad_select_tag">ഉസ്താദ് പ്രൊഫൈൽ തിരഞ്ഞെടുക്കുക</span>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800 mt-1" data-i18n="ustad_welcome">അസ്സലാമു അലൈക്കും, ഉസ്താദ്!</h2>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs bg-amber-50 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-xl font-medium">
+                        <i data-lucide="calendar" class="w-4 h-4 text-amber-600"></i>
+                        <span id="currentDateBadge">ഇന്ന് • ക്ലാസ് സെഷൻ സജീവം</span>
+                    </div>
+                </div>
+
+                <!-- 4 Ustads Pill Switcher -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" id="ustadPillsContainer">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Active Ustad Class Banner -->
+                <div id="activeUstadBanner" class="mt-3 p-3 rounded-xl bg-gradient-to-r from-emerald-900 to-emerald-800 text-white flex flex-wrap items-center justify-between gap-2">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Ustad Sub-Navigation Tabs -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="switchUstadTab('attendance')" id="utab-attendance" class="ustad-subtab flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-800 text-white shadow-sm shrink-0">
+                    <i data-lucide="check-square" class="w-4 h-4 text-amber-400"></i>
+                    <span data-i18n="utab_attendance">ഹാജർ (Attendance)</span>
+                </button>
+                <button onclick="switchUstadTab('lesson')" id="utab-lesson" class="ustad-subtab flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 shrink-0">
+                    <i data-lucide="book-open" class="w-4 h-4 text-emerald-700"></i>
+                    <span data-i18n="utab_lesson">പാഠഭാഗം (Lesson Log)</span>
+                </button>
+                <button onclick="switchUstadTab('conduct')" id="utab-conduct" class="ustad-subtab flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 shrink-0">
+                    <i data-lucide="award" class="w-4 h-4 text-amber-600"></i>
+                    <span data-i18n="utab_conduct">സ്വഭാവ റിപ്പോർട്ട് (Conduct)</span>
+                </button>
+            </div>
+
+            <!-- Ustad Tab 1: Attendance -->
+            <div id="upanel-attendance" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm sm:text-base" data-i18n="att_title">ഇന്നത്തെ ഹാജർ രേഖപ്പെടുത്തുക</h3>
+                        <p class="text-xs text-slate-500" data-i18n="att_sub">കുട്ടികളുടെ പേരിന് നേരെ ഹാജർ / ആബ്സെന്റ് / ലേറ്റ് തിരഞ്ഞെടുക്കുക</p>
+                    </div>
+                    <!-- Live Counters -->
+                    <div class="flex items-center gap-2 text-xs font-bold">
+                        <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                            <span data-i18n="present_lbl">ഹാജർ</span>: <span id="countPresent">0</span>
+                        </span>
+                        <span class="bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg">
+                            <span data-i18n="absent_lbl">ആബ്സെന്റ്</span>: <span id="countAbsent">0</span>
+                        </span>
+                        <span class="bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-lg">
+                            <span data-i18n="late_lbl">ലേറ്റ്</span>: <span id="countLate">0</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Student Attendance List -->
+                <div id="attendanceStudentList" class="divide-y divide-slate-100">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Save & Notify Button -->
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                    <p class="text-xs text-slate-600 flex items-center gap-1.5">
+                        <i data-lucide="bell-ring" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+                        <span data-i18n="att_notify_hint">സേവ് ചെയ്യുമ്പോൾ ആബ്സെന്റ് ആയ കുട്ടികളുടെ രക്ഷിതാക്കൾക്ക് ഉടൻ അറിയിപ്പ് ലഭിക്കും.</span>
+                    </p>
+                    <button onclick="saveAttendance()" class="w-full sm:w-auto bg-emerald-800 hover:bg-emerald-900 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition active:scale-95 shrink-0">
+                        <i data-lucide="send" class="w-4 h-4 text-amber-400"></i>
+                        <span data-i18n="save_notify_btn">സേവ് ചെയ്യുക & രക്ഷിതാക്കളെ അറിയിക്കുക</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ustad Tab 2: Daily Lesson Log -->
+            <div id="upanel-lesson" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+                <h3 class="font-bold text-slate-800 text-sm sm:text-base" data-i18n="lesson_title">ദൈനംദിന പാഠഭാഗം രേഖപ്പെടുത്തുക</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="subject_lbl">വിഷയം (Subject)</label>
+                        <select id="lessonSubject" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-slate-50 focus:outline-none focus:border-emerald-700">
+                            <option value="ഫിഖ്ഹ് (Fiqh)">ഫിഖ്ഹ് (Fiqh)</option>
+                            <option value="ഖുർആൻ & തജ്‌വീദ് (Quran)">ഖുർആൻ & തജ്‌വീദ് (Quran)</option>
+                            <option value="അഖീദ (Aqeedah)">അഖീദ (Aqeedah)</option>
+                            <option value="താരീഖ് (Islamic History)">താരീഖ് (Islamic History)</option>
+                            <option value="അഖ്‌ലാഖ് (Akhlaq)">അഖ്‌ലാഖ് (Akhlaq)</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="topic_lbl">ഇന്ന് എടുത്ത പാഠഭാഗം / ഹോംവർക്ക്</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="lessonTopicInput" placeholder="ഉദാ: നിസ്കാരത്തിന്റെ ശർത്തുകൾ - പേജ് 24" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-700">
+                            <button onclick="addLessonLog()" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shrink-0 transition active:scale-95">
+                                <span data-i18n="add_btn">ചേർക്കുക</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Logs List -->
+                <div class="pt-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2" data-i18n="recent_lessons">അടുത്തിടെ രേഖപ്പെടുത്തിയ പാഠഭാഗങ്ങൾ</h4>
+                    <div id="lessonLogsList" class="space-y-2">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ustad Tab 3: Conduct & Behaviour Report -->
+            <div id="upanel-conduct" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+                <div>
+                    <h3 class="font-bold text-slate-800 text-sm sm:text-base" data-i18n="conduct_title">കുട്ടികളുടെ സ്വഭാവ & പഠന റിപ്പോർട്ട്</h3>
+                    <p class="text-xs text-slate-500" data-i18n="conduct_sub">ഒറ്റ ക്ലിക്കിൽ കുട്ടികൾക്ക് അഭിനന്ദന ബാഡ്ജുകളോ നിർദ്ദേശങ്ങളോ നൽകാം</p>
+                </div>
+                <div id="conductStudentList" class="space-y-2.5">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. PARENT / STUDENT PORTAL VIEW                           -->
+        <!-- ========================================================= -->
+        <section id="view-parent" class="hidden space-y-4">
+            <!-- Family Sibling Switcher Card -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full border border-amber-300" data-i18n="family_portal_tag">രക്ഷിതാവ് പോർട്ടൽ • ഒരേ വീട്ടിലെ കുട്ടികൾ</span>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800 mt-1" data-i18n="parent_welcome">രക്ഷിതാവ്: അബ്ദുൽ കരീം ഹാജി (കൊണ്ടോട്ടി)</h2>
+                    </div>
+                    <span class="text-xs text-emerald-700 font-semibold bg-emerald-50 px-3 py-1 rounded-xl border border-emerald-200">
+                        2 കുട്ടികൾ ലിങ്ക് ചെയ്തിട്ടുണ്ട്
+                    </span>
+                </div>
+
+                <!-- Sibling Selector Pills -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button onclick="selectStudent(0)" id="sibBtn-0" class="sib-btn flex items-center justify-between p-3 rounded-xl border-2 border-emerald-700 bg-emerald-50/70 text-left transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-emerald-800 text-amber-300 font-bold flex items-center justify-center text-sm">MA</div>
+                            <div>
+                                <p class="font-bold text-slate-800 text-sm">മുഹമ്മദ് അനസ് (Muhammed Anas)</p>
+                                <p class="text-xs text-slate-600">Adm: <span class="font-bold text-emerald-800">1042</span> • Class 5A</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-bold bg-emerald-700 text-white px-2 py-0.5 rounded-lg" data-i18n="selected_lbl">തിരഞ്ഞെടുത്തത്</span>
+                    </button>
+
+                    <button onclick="selectStudent(1)" id="sibBtn-1" class="sib-btn flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-amber-500 text-emerald-950 font-bold flex items-center justify-center text-sm">FH</div>
+                            <div>
+                                <p class="font-bold text-slate-800 text-sm">ഫാത്തിമ ഹന (Fathima Hana)</p>
+                                <p class="text-xs text-slate-600">Adm: <span class="font-bold text-emerald-800">1189</span> • Class 3A</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-semibold text-slate-400 px-2 py-0.5" data-i18n="switch_lbl">മാറുക</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Parent Sub-Navigation Tabs -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="switchParentTab('overview')" id="ptab-overview" class="parent-subtab flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-800 text-white shadow-sm shrink-0">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-amber-400"></i>
+                    <span data-i18n="ptab_overview">പഠന പുരോഗതി & റാങ്ക്</span>
+                </button>
+                <button onclick="switchParentTab('fees')" id="ptab-fees" class="parent-subtab flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 shrink-0">
+                    <i data-lucide="wallet" class="w-4 h-4 text-emerald-700"></i>
+                    <span data-i18n="ptab_fees">ഫാമിലി ഫീസ് & രസീത്</span>
+                    <span id="feeDueDot" class="w-2 h-2 rounded-full bg-rose-500"></span>
+                </button>
+                <button onclick="switchParentTab('quiz')" id="ptab-quiz" class="parent-subtab flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 shrink-0">
+                    <i data-lucide="timer" class="w-4 h-4 text-amber-600"></i>
+                    <span data-i18n="ptab_quiz">5-മിനിറ്റ് ഓൺലൈൻ ക്വിസ്</span>
+                </button>
+                <button onclick="switchParentTab('routine')" id="ptab-routine" class="parent-subtab flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 shrink-0">
+                    <i data-lucide="file-text" class="w-4 h-4 text-emerald-700"></i>
+                    <span data-i18n="ptab_routine">ടൈംടേബിൾ & പേപ്പർ PDF</span>
+                </button>
+            </div>
+
+            <!-- Parent Tab 1: Progress, Attendance Ring, Rank & Toppers -->
+            <div id="ppanel-overview" class="space-y-4">
+                <!-- 3 Key Metrics -->
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+                    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 text-center">
+                        <div class="w-12 h-12 mx-auto rounded-full border-4 border-emerald-600 flex items-center justify-center font-extrabold text-sm text-emerald-900 bg-emerald-50" id="stAttendancePct">96%</div>
+                        <p class="text-xs font-bold text-slate-700 mt-2" data-i18n="att_rate_lbl">ഹാജർ നില</p>
+                        <p class="text-[11px] text-emerald-600 font-medium" id="stAttendanceDays">48 / 50 ദിവസം</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 text-center">
+                        <div class="w-12 h-12 mx-auto rounded-full bg-amber-100 border-2 border-amber-400 flex items-center justify-center font-extrabold text-base text-amber-900" id="stClassRank">#2</div>
+                        <p class="text-xs font-bold text-slate-700 mt-2" data-i18n="class_rank_lbl">ക്ലാസ് റാങ്ക്</p>
+                        <p class="text-[11px] text-amber-700 font-medium" id="stTotalMarks">284 / 300 മാർക്ക്</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 text-center">
+                        <div class="w-12 h-12 mx-auto rounded-full bg-emerald-900 text-amber-300 flex items-center justify-center font-extrabold text-sm">A+</div>
+                        <p class="text-xs font-bold text-slate-700 mt-2" data-i18n="conduct_grade_lbl">സ്വഭാവ ഗ്രേഡ്</p>
+                        <p class="text-[11px] text-slate-500 font-medium" id="stConductBadge">മികച്ച അച്ചടക്കം</p>
+                    </div>
+                </div>
+
+                <!-- Exam Marks & Class Toppers Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Subject-wise Marks -->
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                        <h3 class="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
+                            <i data-lucide="graduation-cap" class="w-4 h-4 text-emerald-700"></i>
+                            <span data-i18n="exam_marks_title">അർദ്ധവാർഷിക പരീക്ഷാ മാർക്കുകൾ</span>
+                        </h3>
+                        <div id="studentMarksList" class="space-y-3">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Class Toppers Leaderboard -->
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                        <h3 class="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
+                            <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+                            <span data-i18n="toppers_title">ക്ലാസ് ടോപ്പേഴ്‌സ് (Class Toppers)</span>
+                        </h3>
+                        <div id="classToppersList" class="space-y-2.5">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parent Tab 2: Family Fee & Funds Management + GPay Receipt -->
+            <div id="ppanel-fees" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                        <div>
+                            <span class="text-[11px] font-bold bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full" data-i18n="family_fee_badge">ഫാമിലി ഫീസ് ഓപ്ഷൻ (Combined)</span>
+                            <h3 class="font-bold text-slate-800 text-base mt-1" data-i18n="family_fee_title">ഒരു വീട്ടിലെ മുഴുവൻ കുട്ടികളുടെയും ഫീസ് & ഫണ്ട് വിവരങ്ങൾ</h3>
+                        </div>
+                        <div id="feeStatusPill" class="bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-xl text-xs font-bold">
+                            ആകെ അടയ്ക്കാനുള്ളത്: ₹850
+                        </div>
+                    </div>
+
+                    <!-- Combined Siblings Fee Breakdown -->
+                    <div class="space-y-2.5 text-sm">
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                            <div>
+                                <p class="font-bold text-slate-800">1. മുഹമ്മദ് അനസ് (Class 5A) - പ്രതിമാസ ഫീസ്</p>
+                                <p class="text-xs text-slate-500">ഡിസംബർ മാസത്തെ ഫീസ്</p>
+                            </div>
+                            <span class="font-bold text-slate-800">₹300</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                            <div>
+                                <p class="font-bold text-slate-800">2. ഫാത്തിമ ഹന (Class 3A) - പ്രതിമാസ ഫീസ്</p>
+                                <p class="text-xs text-slate-500">ഡിസംബർ മാസത്തെ ഫീസ്</p>
+                            </div>
+                            <span class="font-bold text-slate-800">₹250</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                            <div>
+                                <p class="font-bold text-amber-950">3. സുന്നത്ത് കുസുമം (Sunnath Kusumam)</p>
+                                <p class="text-xs text-amber-800">വാർഷിക വരിസംഖ്യ (2 കുട്ടികൾക്ക്)</p>
+                            </div>
+                            <span class="font-bold text-amber-950">₹100</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                            <div>
+                                <p class="font-bold text-slate-800">4. കലണ്ടർ ഫണ്ട് & എക്സാം ഫണ്ട്</p>
+                                <p class="text-xs text-slate-500">Calendar Fund (₹100) + Exam Fund (₹100)</p>
+                            </div>
+                            <span class="font-bold text-slate-800">₹200</span>
+                        </div>
+                    </div>
+
+                    <!-- Pay via Sadr Ustad Google Pay Action -->
+                    <div id="payActionBox" class="p-4 rounded-2xl bg-gradient-to-r from-emerald-900 to-emerald-800 text-white flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs text-amber-300 font-semibold">സദർ ഉസ്താദിന്റെ ഔദ്യോഗിക Google Pay വഴി</p>
+                            <p class="text-lg font-extrabold">ആകെ തുക: ₹850.00</p>
+                        </div>
+                        <button onclick="openGpayModal()" class="w-full sm:w-auto bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold px-5 py-3 rounded-xl text-sm shadow-lg flex items-center justify-center gap-2 transition active:scale-95">
+                            <i data-lucide="smartphone" class="w-4 h-4"></i>
+                            <span data-i18n="gpay_btn">Google Pay വഴി അടയ്ക്കുക & രസീത് നേടുക</span>
+                        </button>
+                    </div>
+
+                    <!-- Paid Receipt Box (Shown after payment) -->
+                    <div id="paidReceiptBanner" class="hidden p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-600 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="font-extrabold text-emerald-950 text-sm">ഫീസ് വിജയകരമായി അടച്ചു! (Receipt #IC-8842)</p>
+                                <p class="text-xs text-emerald-700">സദർ ഉസ്താദിന്റെ അക്കൗണ്ടിലേക്ക് ₹850 കൈമാറി.</p>
+                            </div>
+                        </div>
+                        <button onclick="openReceiptModal()" class="w-full sm:w-auto bg-emerald-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+                            <i data-lucide="download" class="w-4 h-4 text-amber-400"></i>
+                            <span>ഡിജിറ്റൽ രസീത് കാണുക / PDF</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parent Tab 3: 5-Minute Locked Online Quiz -->
+            <div id="ppanel-quiz" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <span class="text-[11px] font-bold bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">LOCKED TIMED QUIZ</span>
+                        <h3 class="font-bold text-slate-800 text-base mt-1" data-i18n="quiz_title">ദൈനംദിന ഇസ്ലാമിക ക്വിസ് (5 മിനിറ്റ്)</h3>
+                    </div>
+                    <div class="flex items-center gap-2 bg-emerald-950 text-amber-400 px-3.5 py-2 rounded-xl font-mono font-extrabold text-base shadow-inner">
+                        <i data-lucide="clock" class="w-4 h-4 text-amber-400 animate-pulse"></i>
+                        <span id="quizTimerDisplay">05:00</span>
+                    </div>
+                </div>
+
+                <div id="quizBody" class="space-y-4">
+                    <!-- Quiz Questions Rendered Here -->
+                </div>
+
+                <div id="quizFooter" class="pt-2 flex justify-end">
+                    <button onclick="submitQuiz()" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow-md transition active:scale-95">
+                        <span data-i18n="submit_quiz_btn">ഉത്തരങ്ങൾ സമർപ്പിക്കുക (Submit Quiz)</span>
+                    </button>
+                </div>
+
+                <div id="quizResultBox" class="hidden p-4 rounded-2xl bg-amber-50 border-2 border-amber-400 text-center space-y-2">
+                    <!-- Result Rendered Here -->
+                </div>
+            </div>
+
+            <!-- Parent Tab 4: Routine Tracker, Timetable & Exam Paper PDF -->
+            <div id="ppanel-routine" class="hidden space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Daily Routine & Timetable -->
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i data-lucide="calendar-clock" class="w-4 h-4 text-emerald-700"></i>
+                            <span data-i18n="timetable_title">ക്ലാസ് ടൈംടേബിൾ & ദൈനംദിന റൂട്ടീൻ</span>
+                        </h3>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                                <span class="font-bold text-emerald-900">07:00 AM - 07:45 AM</span>
+                                <span class="font-semibold text-slate-700">ഖുർആൻ പാരായണം & തജ്‌വീദ്</span>
+                            </div>
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                                <span class="font-bold text-slate-700">07:45 AM - 08:25 AM</span>
+                                <span class="font-semibold text-slate-700">ഫിഖ്ഹ് & അഖീദ</span>
+                            </div>
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                                <span class="font-bold text-slate-700">08:25 AM - 09:00 AM</span>
+                                <span class="font-semibold text-slate-700">താരീഖ് & അഖ്‌ലാഖ്</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100">
+                            <p class="text-xs font-bold text-slate-700 mb-2">ഇന്നത്തെ സ്വലാത്ത് & ദിക്ർ ട്രാക്കർ (വീട്ടിൽ):</p>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="this.classList.toggle('bg-emerald-700'); this.classList.toggle('text-white')" class="px-3 py-1.5 rounded-lg border border-emerald-600 text-xs font-bold bg-emerald-700 text-white">✓ സുബ്ഹി നിസ്കാരം</button>
+                                <button onclick="this.classList.toggle('bg-emerald-700'); this.classList.toggle('text-white')" class="px-3 py-1.5 rounded-lg border border-emerald-600 text-xs font-bold bg-emerald-700 text-white">✓ ഖുർആൻ ഓത്ത്</button>
+                                <button onclick="this.classList.toggle('bg-emerald-700'); this.classList.toggle('text-white')" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700">+ 100 സ്വലാത്ത്</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Downloadable Exam Question Papers PDF -->
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i data-lucide="file-down" class="w-4 h-4 text-amber-600"></i>
+                            <span data-i18n="pdf_papers_title">മുൻവർഷ ചോദ്യപേപ്പറുകൾ (PDF Download)</span>
+                        </h3>
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-emerald-500 transition">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-700 font-extrabold text-xs flex items-center justify-center">PDF</div>
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-800">ഫിഖ്ഹ് മോഡൽ ചോദ്യപേപ്പർ 2026</p>
+                                        <p class="text-[11px] text-slate-500">Class 5A • 420 KB</p>
+                                    </div>
+                                </div>
+                                <button onclick="showToast('ഫിഖ്ഹ് ചോദ്യപേപ്പർ PDF ഡൗൺലോഡ് ചെയ്തു!')" class="bg-emerald-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-emerald-900">Download</button>
+                            </div>
+                            <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-emerald-500 transition">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-700 font-extrabold text-xs flex items-center justify-center">PDF</div>
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-800">താരീഖ് & അഖീദ ചോദ്യപേപ്പർ</p>
+                                        <p class="text-[11px] text-slate-500">Class 5A • 380 KB</p>
+                                    </div>
+                                </div>
+                                <button onclick="showToast('താരീഖ് & അഖീദ PDF ഡൗൺലോഡ് ചെയ്തു!')" class="bg-emerald-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-emerald-900">Download</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. SADR USTAD / ADMIN PORTAL VIEW                         -->
+        <!-- ========================================================= -->
+        <section id="view-sadr" class="hidden space-y-4">
+            <!-- Top KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between text-emerald-700 mb-1">
+                        <span class="text-xs font-bold text-slate-500" data-i18n="kpi_students">ആകെ വിദ്യാർത്ഥികൾ</span>
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                    </div>
+                    <p class="text-2xl font-extrabold text-slate-800">340</p>
+                    <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">+12 ഈ മാസം ചേർന്നവർ</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between text-emerald-700 mb-1">
+                        <span class="text-xs font-bold text-slate-500" data-i18n="kpi_att">ഇന്നത്തെ ഹാജർ</span>
+                        <i data-lucide="user-check" class="w-4 h-4"></i>
+                    </div>
+                    <p class="text-2xl font-extrabold text-emerald-800">94.2%</p>
+                    <p class="text-[11px] text-slate-500 font-medium mt-0.5">320 ഹാജർ / 20 അവധി</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between text-amber-600 mb-1">
+                        <span class="text-xs font-bold text-slate-500" data-i18n="kpi_fee">മാസ ഫീസ് കളക്ഷൻ</span>
+                        <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+                    </div>
+                    <p class="text-2xl font-extrabold text-slate-800">₹1,42,500</p>
+                    <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">88% പൂർത്തിയായി</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between text-rose-600 mb-1">
+                        <span class="text-xs font-bold text-slate-500" data-i18n="kpi_pending">ബാക്കിയുള്ള ഫണ്ട്</span>
+                        <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                    </div>
+                    <p class="text-2xl font-extrabold text-rose-700">₹18,400</p>
+                    <p class="text-[11px] text-slate-500 font-medium mt-0.5">42 കുടുംബങ്ങൾ ബാക്കി</p>
+                </div>
+            </div>
+
+            <!-- Staff Duty & Class Coverage Status (All 4 Ustads) -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-emerald-700"></i>
+                        <span data-i18n="staff_status_title">ഉസ്താദുമാരുടെ ലൈവ് ക്ലാസ് & ഹാജർ നില</span>
+                    </h3>
+                    <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">4 / 4 ഉസ്താദുമാർ ഹാജർ</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="sadrUstadGrid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Special Funds Progress & Notice Publisher -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Special Funds Report -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 text-sm" data-i18n="funds_report_title">പ്രത്യേക ഫണ്ടുകളുടെ റിപ്പോർട്ട്</h3>
+                        <button onclick="showToast('മാസാന്ത ഫീസ് & ഫണ്ട് റിപ്പോർട്ട് Excel ഫയലായി ഡൗൺലോഡ് ചെയ്തു!')" class="text-xs font-bold bg-emerald-800 text-white px-3 py-1.5 rounded-lg flex items-center gap-1 hover:bg-emerald-900">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-amber-400"></i>
+                            <span>Excel Report</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                        <div>
+                            <div class="flex justify-between font-bold mb-1">
+                                <span>സുന്നത്ത് കുസുമം (Sunnath Kusumam)</span>
+                                <span class="text-emerald-700">₹31,200 / ₹34,000 (92%)</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="bg-emerald-600 h-full rounded-full" style="width: 92%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-bold mb-1">
+                                <span>കലണ്ടർ ഫണ്ട് (Calendar Fund)</span>
+                                <span class="text-amber-700">₹28,500 / ₹34,000 (84%)</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="bg-amber-500 h-full rounded-full" style="width: 84%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-bold mb-1">
+                                <span>എക്സാം ഫണ്ട് (Exam Fund)</span>
+                                <span class="text-emerald-700">₹30,600 / ₹34,000 (90%)</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="bg-emerald-700 h-full rounded-full" style="width: 90%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Notice Board Publisher -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                        <i data-lucide="megaphone" class="w-4 h-4 text-amber-600"></i>
+                        <span data-i18n="notice_pub_title">അടിയന്തര അറിയിപ്പ് പ്രസിദ്ധീകരിക്കുക</span>
+                    </h3>
+                    <p class="text-xs text-slate-500" data-i18n="notice_pub_sub">ഇവിടെ ടൈപ്പ് ചെയ്ത് പബ്ലിഷ് ചെയ്താൽ മുകളിലെ അറിയിപ്പ് ബോർഡിൽ ഉടൻ മാറുന്നത് കാണാം.</p>
+                    <textarea id="noticeInput" rows="2" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:outline-none focus:border-emerald-700" placeholder="ഉദാ: നാളെ രാവിലെ 10 മണിക്ക് രക്ഷാകർതൃ സംഗമം ഉണ്ടായിരിക്കുന്നതാണ്."></textarea>
+                    <button onclick="publishNotice()" class="w-full bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold py-2.5 rounded-xl text-xs sm:text-sm shadow transition active:scale-95">
+                        <span data-i18n="publish_btn">പോർട്ടലിൽ പ്രസിദ്ധീകരിക്കുക (Publish Live)</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- BOTTOM FLOATING CTA BAR (Team i-Con Kondotty)             -->
+    <!-- ========================================================= -->
+    <div class="fixed bottom-0 inset-x-0 z-40 bg-emerald-950/95 backdrop-blur-md border-t border-amber-400/30 text-white px-3 py-2.5 shadow-2xl">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-extrabold text-amber-300 truncate" data-i18n="cta_title">നിങ്ങളുടെ മദ്രസയ്ക്കും ഈ സ്മാർട്ട് സിസ്റ്റം വേണോ?</p>
+                <p class="text-[11px] text-emerald-200 truncate">Team i-Con Kondotty • Custom Logo & Domain</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="tel:7510733537" class="bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                    <i data-lucide="phone-call" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span class="hidden sm:inline">7510733537</span>
+                </a>
+                <a href="https://wa.me/917510733537?text=%E0%B4%85%E0%B4%B8%E0%B5%8D%E0%B4%B8%E0%B4%B2%E0%B4%BE%E0%B4%AE%E0%B5%81%20%E0%B4%85%E0%B4%B2%E0%B5%88%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B5%81%E0%B4%82%2C%20i-CON%20Smart%20Madrasa%20ERP%20%E0%B4%A1%E0%B5%86%E0%B4%AE%E0%B5%8B%20%E0%B4%95%E0%B4%A3%E0%B5%8D%E0%B4%9F%E0%B5%81.%20%E0%B4%9E%E0%B4%99%E0%B5%8D%E0%B4%99%E0%B4%B3%E0%B5%81%E0%B4%9F%E0%B5%86%20%E0%B4%AE%E0%B4%A6%E0%B5%8D%E0%B4%B0%E0%B4%B8%E0%B4%AF%E0%B5%8D%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B5%8D%20%E0%B4%87%E0%B4%A4%E0%B5%8D%20%E0%B4%B8%E0%B5%86%E0%B4%B1%E0%B5%8D%E0%B4%B1%E0%B5%8D%20%E0%B4%9A%E0%B5%86%E0%B4%AF%E0%B5%8D%E0%B4%AF%E0%B4%BE%E0%B5%BB%20%E0%B4%A4%E0%B4%BE%E0%B4%B2%E0%B5%8D%E0%B4%AA%E0%B4%B0%E0%B5%8D%E0%B4%AF%E0%B4%AE%E0%B5%81%E0%B4%A3%E0%B5%8D%E0%B4%9F%E0%B5%8D." target="_blank" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-md transition active:scale-95">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>WhatsApp</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODALS (Login Preview, Google Pay Sim, Digital Receipt)   -->
+    <!-- ========================================================= -->
+
+    <!-- 1. Realistic Login Modal Preview -->
+    <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-slate-200 animate-fade-in">
+            <div class="islamic-pattern p-5 text-white text-center relative">
+                <button onclick="closeModal('loginModal')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                <div class="w-12 h-12 rounded-2xl bg-amber-400 text-emerald-950 font-extrabold flex items-center justify-center mx-auto mb-2 shadow">
+                    <i data-lucide="shield" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-extrabold text-base">മർകസുൽ ഹുദാ സ്മാർട്ട് പോർട്ടൽ</h3>
+                <p class="text-xs text-emerald-200">ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യാതെ നേരിട്ട് ലോഗിൻ ചെയ്യാം</p>
+            </div>
+            <div class="p-5 space-y-3">
+                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                    <button onclick="setLoginType('parent')" id="ltype-parent" class="py-2 rounded-lg bg-white text-emerald-900 shadow-sm">രക്ഷിതാവ് ലോഗിൻ</button>
+                    <button onclick="setLoginType('ustad')" id="ltype-ustad" class="py-2 rounded-lg text-slate-600">ഉസ്താദ് ലോഗിൻ</button>
+                </div>
+                <div>
+                    <label id="loginFieldLabel" class="block text-xs font-bold text-slate-600 mb-1">അഡ്മിഷൻ നമ്പർ (Admission No.)</label>
+                    <input type="text" id="loginInputVal" value="1042" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold text-slate-800">
+                </div>
+                <button onclick="simulateLogin()" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-3 rounded-xl text-sm shadow-md">
+                    പോർട്ടലിലേക്ക് പ്രവേശിക്കുക
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Google Pay Payment Simulation Modal -->
+    <div id="gpayModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 text-center">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full">UPI / Google Pay Simulation</span>
+                <button onclick="closeModal('gpayModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="w-14 h-14 rounded-2xl bg-emerald-900 text-amber-400 flex items-center justify-center mx-auto font-extrabold text-xl shadow">
+                ₹850
+            </div>
+            <div>
+                <h4 class="font-extrabold text-slate-800 text-base">സദർ ഉസ്താദ് മദ്രസ അക്കൗണ്ട്</h4>
+                <p class="text-xs text-slate-500">UPI ID: markazulhuda.madrasa@okicici</p>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl text-left text-xs space-y-1 border border-slate-200">
+                <p><span class="text-slate-500">കുട്ടികൾ:</span> <strong>മുഹമ്മദ് അനസ് (5A), ഫാത്തിമ ഹന (3A)</strong></p>
+                <p><span class="text-slate-500">ഇനങ്ങൾ:</span> മാസ ഫീസ് + സുന്നത്ത് കുസുമം + കലണ്ടർ & എക്സാം ഫണ്ട്</p>
+            </div>
+            <button onclick="completeGpayPayment()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold py-3 rounded-xl text-sm shadow-lg flex items-center justify-center gap-2">
+                <i data-lucide="check-circle" class="w-4 h-4 text-amber-300"></i>
+                <span>പേയ്‌മെന്റ് പൂർത്തിയാക്കുക (Confirm Pay ₹850)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. Printable Digital Receipt Modal -->
+    <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl">
+            <div id="receiptPrintArea" class="p-5 space-y-4 bg-white">
+                <div class="border-b-2 border-dashed border-slate-200 pb-3 text-center">
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">VERIFIED DIGITAL RECEIPT</span>
+                    <h3 class="font-extrabold text-emerald-950 text-base mt-1">മർകസുൽ ഹുദാ സുന്നി മദ്രസ, കൊണ്ടോട്ടി</h3>
+                    <p class="text-[11px] text-slate-500">Receipt No: <strong>#IC-8842</strong> • Date: 09 Dec 2026</p>
+                </div>
+                <div class="text-xs space-y-1.5">
+                    <div class="flex justify-between"><span class="text-slate-500">രക്ഷിതാവ്:</span><strong>അബ്ദുൽ കരീം ഹാജി</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-500">വിദ്യാർത്ഥികൾ:</span><strong>മുഹമ്മദ് അനസ് (1042), ഫാത്തിമ ഹന (1189)</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-500">പേയ്‌മെന്റ് രീതി:</span><strong class="text-emerald-700">Sadr Ustad Google Pay (UPI)</strong></div>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-3 text-xs space-y-1.5 border border-slate-200">
+                    <div class="flex justify-between"><span>ഡിസംബർ മാസ ഫീസ് (2 കുട്ടികൾ)</span><span>₹550.00</span></div>
+                    <div class="flex justify-between"><span>സുന്നത്ത് കുസുമം ഫണ്ട്</span><span>₹100.00</span></div>
+                    <div class="flex justify-between"><span>കലണ്ടർ & എക്സാം ഫണ്ട്</span><span>₹200.00</span></div>
+                    <div class="border-t border-slate-300 pt-1.5 flex justify-between font-extrabold text-sm text-emerald-950">
+                        <span>ആകെ അടച്ച തുക (PAID)</span>
+                        <span>₹850.00</span>
+                    </div>
+                </div>
+                <div class="text-center text-[11px] text-emerald-700 font-bold">
+                    ✓ സദർ ഉസ്താദ് ഡിജിറ്റലായി സാക്ഷ്യപ്പെടുത്തിയ രസീത്
+                </div>
+            </div>
+            <div class="bg-slate-100 px-5 py-3 flex items-center justify-between gap-2">
+                <button onclick="closeModal('receiptModal')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200">അടയ്ക്കുക</button>
+                <button onclick="window.print()" class="bg-emerald-800 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow">
+                    <i data-lucide="printer" class="w-4 h-4 text-amber-400"></i>
+                    <span>Print / Save PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-emerald-950 text-white border border-amber-400/60 px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 max-w-[92vw]">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        <span id="toastMsg">സേവ് ചെയ്തു!</span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- INTERACTIVE APPLICATION LOGIC                             -->
+    <!-- ========================================================= -->
+    <script>
+        // --- 1. CORE DATA (Exact 4 Ustads & Realistic Kerala Madrasa Data) ---
+        const ustadsData = [
+            {
+                id: 'u1',
+                nameMl: 'മുഹമ്മദ് സഖാഫി',
+                nameEn: 'Muhammed Saqafi',
+                classLabel: 'Class 5A',
+                subject: 'ഫിഖ്ഹ് & ഖുർആൻ',
+                statusMl: 'ക്ലാസ് എടുക്കുന്നു (ഹാജർ)',
+                statusEn: 'In Class (Present)',
+                students: [
+                    { adm: '1042', name: 'മുഹമ്മദ് അനസ് (Muhammed Anas)', status: 'P', badge: 'ഖുർആൻ പാരായണം മികച്ചത്' },
+                    { adm: '1045', name: 'ആയിഷ റിൻഷ (Ayisha Rinsha)', status: 'P', badge: 'കൃത്യനിഷ്ഠ' },
+                    { adm: '1048', name: 'അഹമ്മദ് ഷാമിൽ (Ahmed Shamil)', status: 'L', badge: 'ശ്രദ്ധിക്കേണ്ടതുണ്ട്' },
+                    { adm: '1051', name: 'ഫാത്തിമ നസ്‌റിൻ (Fathima Nasrin)', status: 'P', badge: 'മികച്ച അച്ചടക്കം' },
+                    { adm: '1054', name: 'മുഹമ്മദ് റയ്യാൻ (Muhammed Rayyan)', status: 'A', badge: 'അവധി അറിയിച്ചിട്ടുണ്ട്' }
+                ]
+            },
+            {
+                id: 'u2',
+                nameMl: 'അബ്ദുറഹ്മാൻ ഫൈസി',
+                nameEn: 'Abdurahman Faizy',
+                classLabel: 'Class 7B',
+                subject: 'അഖീദ & താരീഖ്',
+                statusMl: 'ക്ലാസ് എടുക്കുന്നു (ഹാജർ)',
+                statusEn: 'In Class (Present)',
+                students: [
+                    { adm: '2011', name: 'സൽമാൻ ഫാരിസ് (Salman Faris)', status: 'P', badge: 'മികച്ച പഠനനിലവാരം' },
+                    { adm: '2014', name: 'ഖദീജ സന (Kadeeja Sana)', status: 'P', badge: 'കൃത്യനിഷ്ഠ' },
+                    { adm: '2019', name: 'മുഹമ്മദ് സിനാൻ (Muhammed Sinan)', status: 'P', badge: 'ഖുർആൻ മനഃപാഠം' },
+                    { adm: '2022', name: 'മറിയം ഷിഫ (Mariyam Shifa)', status: 'P', badge: 'മികച്ച അച്ചടക്കം' }
+                ]
+            },
+            {
+                id: 'u3',
+                nameMl: 'സുബൈർ അഹ്സനി',
+                nameEn: 'Zubair Ahsani',
+                classLabel: 'Class 3A',
+                subject: 'തജ്‌വീദ് & അഖ്‌ലാഖ്',
+                statusMl: 'ക്ലാസ് എടുക്കുന്നു (ഹാജർ)',
+                statusEn: 'In Class (Present)',
+                students: [
+                    { adm: '1189', name: 'ഫാത്തിമ ഹന (Fathima Hana)', status: 'P', badge: 'മികച്ച അച്ചടക്കം' },
+                    { adm: '1192', name: 'മുഹമ്മദ് അദ്നാൻ (Muhammed Adnan)', status: 'P', badge: 'കൃത്യനിഷ്ഠ' },
+                    { adm: '1195', name: 'സൈനബ ദിയ (Zainaba Diya)', status: 'A', badge: 'അവധി' },
+                    { adm: '1198', name: 'അബ്ദുല്ല നിഹാൽ (Abdulla Nihal)', status: 'P', badge: 'ഖുർആൻ പാരായണം മികച്ചത്' }
+                ]
+            },
+            {
+                id: 'u4',
+                nameMl: 'ജമാലുദ്ധീൻ റഹ്മാനി',
+                nameEn: 'Jamaludheen Rahmani',
+                classLabel: 'Class 9A',
+                subject: 'ഉയർന്ന ഫിഖ്ഹ് & ഹദീസ്',
+                statusMl: 'ക്ലാസ് എടുക്കുന്നു (ഹാജർ)',
+                statusEn: 'In Class (Present)',
+                students: [
+                    { adm: '3004', name: 'മുഹമ്മദ് ജാസിം (Muhammed Jasim)', status: 'P', badge: 'ക്ലാസ് ലീഡർ' },
+                    { adm: '3008', name: 'ഹഫ്സ തസ്നീം (Hafsa Tasneem)', status: 'P', badge: 'മികച്ച പഠനനിലവാരം' },
+                    { adm: '3012', name: 'ഉമർ ഫാറൂഖ് (Umar Farooq)', status: 'L', badge: 'ശ്രദ്ധിക്കേണ്ടതുണ്ട്' },
+                    { adm: '3015', name: 'ആമിന ഹിബ (Amina Hiba)', status: 'P', badge: 'കൃത്യനിഷ്ഠ' }
+                ]
+            }
+        ];
+
+        const lessonLogsData = [
+            { ustad: 'മുഹമ്മദ് സഖാഫി (Class 5A)', subject: 'ഫിഖ്ഹ് (Fiqh)', topic: 'നിസ്കാരത്തിന്റെ ശർത്തുകളും ഫർളുകളും - പേജ് 24', time: 'ഇന്ന്, 08:15 AM' },
+            { ustad: 'അബ്ദുറഹ്മാൻ ഫൈസി (Class 7B)', subject: 'താരീഖ് (History)', topic: 'ബദർ യുദ്ധ ചരിത്രവും പാഠങ്ങളും', time: 'ഇന്നലെ, 08:40 AM' }
+        ];
+
+        const siblingsData = [
+            {
+                name: 'മുഹമ്മദ് അനസ് (Muhammed Anas)',
+                adm: '1042',
+                cls: 'Class 5A',
+                ustad: 'മുഹമ്മദ് സഖാഫി',
+                attPct: '96%',
+                attDays: '48 / 50 ദിവസം',
+                rank: '#2',
+                totalMarks: '284 / 300 മാർക്ക്',
+                conduct: 'ഖുർആൻ പാരായണം മികച്ചത്',
+                marks: [
+                    { sub: 'ഖുർആൻ & തജ്‌വീദ്', score: 98, max: 100 },
+                    { sub: 'ഫിഖ്ഹ് (Fiqh)', score: 94, max: 100 },
+                    { sub: 'താരീഖ് & അഖ്‌ലാഖ്', score: 92, max: 100 }
+                ],
+                toppers: [
+                    { rank: 1, name: 'ആയിഷ റിൻഷ', marks: '291 / 300' },
+                    { rank: 2, name: 'മുഹമ്മദ് അനസ് (നിങ്ങളുടെ കുട്ടി)', marks: '284 / 300', isMe: true },
+                    { rank: 3, name: 'ഫാത്തിമ നസ്‌റിൻ', marks: '279 / 300' }
+                ]
+            },
+            {
+                name: 'ഫാത്തിമ ഹന (Fathima Hana)',
+                adm: '1189',
+                cls: 'Class 3A',
+                ustad: 'സുബൈർ അഹ്സനി',
+                attPct: '98%',
+                attDays: '49 / 50 ദിവസം',
+                rank: '#1',
+                totalMarks: '295 / 300 മാർക്ക്',
+                conduct: 'മികച്ച അച്ചടക്കം & കൃത്യനിഷ്ഠ',
+                marks: [
+                    { sub: 'ഖുർആൻ & തജ്‌വീദ്', score: 99, max: 100 },
+                    { sub: 'അഖ്‌ലാഖ് (Akhlaq)', score: 98, max: 100 },
+                    { sub: 'അഖീദ (Aqeedah)', score: 98, max: 100 }
+                ],
+                toppers: [
+                    { rank: 1, name: 'ഫാത്തിമ ഹന (നിങ്ങളുടെ കുട്ടി)', marks: '295 / 300', isMe: true },
+                    { rank: 2, name: 'മുഹമ്മദ് അദ്നാൻ', marks: '286 / 300' },
+                    { rank: 3, name: 'അബ്ദുല്ല നിഹാൽ', marks: '280 / 300' }
+                ]
+            }
+        ];
+
+        const quizQuestions = [
+            {
+                q: '1. ഇസ്‌ലാം കാര്യങ്ങൾ എത്ര എണ്ണമാണ്?',
+                options: ['3', '5', '6', '7'],
+                ans: 1
+            },
+            {
+                q: '2. ഖുർആനിലെ ഏറ്റവും വലിയ സൂറത്ത് ഏതാണ്?',
+                options: ['സൂറത്തുൽ ഫാത്തിഹ', 'സൂറത്തുൽ ഇഖ്‌ലാസ്', 'സൂറത്തുൽ ബഖറ', 'സൂറത്തു യാസീൻ'],
+                ans: 2
+            },
+            {
+                q: '3. റമളാൻ മാസത്തിലെ നിർബന്ധമായ വ്രതം ഇസ്‌ലാമിലെ എത്രാമത്തെ സ്തംഭമാണ്?',
+                options: ['രണ്ടാമത്തെ', 'മൂന്നാമത്തെ', 'നാലാമത്തെ', 'അഞ്ചാമത്തെ'],
+                ans: 2
+            }
+        ];
+
+        // --- 2. TRANSLATION DICTIONARY (Malayalam <-> English) ---
+        const i18n = {
+            ml: {
+                notice_badge: 'അറിയിപ്പ്',
+                madrasa_name: 'മർകസുൽ ഹുദാ സുന്നി മദ്രസ • കൊണ്ടോട്ടി',
+                login_preview_btn: 'ലോഗിൻ സ്ക്രീൻ',
+                login_short: 'ലോഗിൻ',
+                role_guide_text: 'ഡെമോ പരിശോധിക്കാൻ താഴെ കാണുന്ന വിഭാഗങ്ങൾ തിരഞ്ഞെടുക്കുക:',
+                role_ustad: 'ഉസ്താദ് പോർട്ടൽ',
+                role_parent: 'രക്ഷിതാവ് / കുട്ടി',
+                role_sadr: 'സദർ ഉസ്താദ് / അഡ്മിൻ',
+                ustad_select_tag: 'ഉസ്താദ് പ്രൊഫൈൽ തിരഞ്ഞെടുക്കുക',
+                ustad_welcome: 'അസ്സലാമു അലൈക്കും, ഉസ്താദ്!',
+                utab_attendance: 'ഹാജർ (Attendance)',
+                utab_lesson: 'പാഠഭാഗം (Lesson Log)',
+                utab_conduct: 'സ്വഭാവ റിപ്പോർട്ട് (Conduct)',
+                att_title: 'ഇന്നത്തെ ഹാജർ രേഖപ്പെടുത്തുക',
+                att_sub: 'കുട്ടികളുടെ പേരിന് നേരെ ഹാജർ / ആബ്സെന്റ് / ലേറ്റ് തിരഞ്ഞെടുക്കുക',
+                present_lbl: 'ഹാജർ',
+                absent_lbl: 'ആബ്സെന്റ്',
+                late_lbl: 'ലേറ്റ്',
+                att_notify_hint: 'സേവ് ചെയ്യുമ്പോൾ ആബ്സെന്റ് ആയ കുട്ടികളുടെ രക്ഷിതാക്കൾക്ക് ഉടൻ അറിയിപ്പ് ലഭിക്കും.',
+                save_notify_btn: 'സേവ് ചെയ്യുക & രക്ഷിതാക്കളെ അറിയിക്കുക',
+                lesson_title: 'ദൈനംദിന പാഠഭാഗം രേഖപ്പെടുത്തുക',
+                subject_lbl: 'വിഷയം (Subject)',
+                topic_lbl: 'ഇന്ന് എടുത്ത പാഠഭാഗം / ഹോംവർക്ക്',
+                add_btn: 'ചേർക്കുക',
+                recent_lessons: 'അടുത്തിടെ രേഖപ്പെടുത്തിയ പാഠഭാഗങ്ങൾ',
+                conduct_title: 'കുട്ടികളുടെ സ്വഭാവ & പഠന റിപ്പോർട്ട്',
+                conduct_sub: 'ഒറ്റ ക്ലിക്കിൽ കുട്ടികൾക്ക് അഭിനന്ദന ബാഡ്ജുകളോ നിർദ്ദേശങ്ങളോ നൽകാം',
+                family_portal_tag: 'രക്ഷിതാവ് പോർട്ടൽ • ഒരേ വീട്ടിലെ കുട്ടികൾ',
+                parent_welcome: 'രക്ഷിതാവ്: അബ്ദുൽ കരീം ഹാജി (കൊണ്ടോട്ടി)',
+                selected_lbl: 'തിരഞ്ഞെടുത്തത്',
+                switch_lbl: 'മാറുക',
+                ptab_overview: 'പഠന പുരോഗതി & റാങ്ക്',
+                ptab_fees: 'ഫാമിലി ഫീസ് & രസീത്',
+                ptab_quiz: '5-മിനിറ്റ് ഓൺലൈൻ ക്വിസ്',
+                ptab_routine: 'ടൈംടേബിൾ & പേപ്പർ PDF',
+                att_rate_lbl: 'ഹാജർ നില',
+                class_rank_lbl: 'ക്ലാസ് റാങ്ക്',
+                conduct_grade_lbl: 'സ്വഭാവ ഗ്രേഡ്',
+                exam_marks_title: 'അർദ്ധവാർഷിക പരീക്ഷാ മാർക്കുകൾ',
+                toppers_title: 'ക്ലാസ് ടോപ്പേഴ്‌സ് (Class Toppers)',
+                family_fee_badge: 'ഫാമിലി ഫീസ് ഓപ്ഷൻ (Combined)',
+                family_fee_title: 'ഒരു വീട്ടിലെ മുഴുവൻ കുട്ടികളുടെയും ഫീസ് & ഫണ്ട് വിവരങ്ങൾ',
+                gpay_btn: 'Google Pay വഴി അടയ്ക്കുക & രസീത് നേടുക',
+                quiz_title: 'ദൈനംദിന ഇസ്ലാമിക ക്വിസ് (5 മിനിറ്റ്)',
+                submit_quiz_btn: 'ഉത്തരങ്ങൾ സമർപ്പിക്കുക (Submit Quiz)',
+                timetable_title: 'ക്ലാസ് ടൈംടേബിൾ & ദൈനംദിന റൂട്ടീൻ',
+                pdf_papers_title: 'മുൻവർഷ ചോദ്യപേപ്പറുകൾ (PDF Download)',
+                kpi_students: 'ആകെ വിദ്യാർത്ഥികൾ',
+                kpi_att: 'ഇന്നത്തെ ഹാജർ',
+                kpi_fee: 'മാസ ഫീസ് കളക്ഷൻ',
+                kpi_pending: 'ബാക്കിയുള്ള ഫണ്ട്',
+                staff_status_title: 'ഉസ്താദുമാരുടെ ലൈവ് ക്ലാസ് & ഹാജർ നില',
+                funds_report_title: 'പ്രത്യേക ഫണ്ടുകളുടെ റിപ്പോർട്ട്',
+                notice_pub_title: 'അടിയന്തര അറിയിപ്പ് പ്രസിദ്ധീകരിക്കുക',
+                notice_pub_sub: 'ഇവിടെ ടൈപ്പ് ചെയ്ത് പബ്ലിഷ് ചെയ്താൽ മുകളിലെ അറിയിപ്പ് ബോർഡിൽ ഉടൻ മാറുന്നത് കാണാം.',
+                publish_btn: 'പോർട്ടലിൽ പ്രസിദ്ധീകരിക്കുക (Publish Live)',
+                cta_title: 'നിങ്ങളുടെ മദ്രസയ്ക്കും ഈ സ്മാർട്ട് സിസ്റ്റം വേണോ?'
+            },
+            en: {
+                notice_badge: 'NOTICE',
+                madrasa_name: 'Markazul Huda Sunni Madrasa • Kondotty',
+                login_preview_btn: 'Login Screen',
+                login_short: 'Login',
+                role_guide_text: 'Switch roles below to explore the live interactive demo:',
+                role_ustad: 'Ustad Portal',
+                role_parent: 'Parent / Student',
+                role_sadr: 'Sadr Ustad / Admin',
+                ustad_select_tag: 'Select Ustad Profile',
+                ustad_welcome: 'Assalamu Alaikum, Ustad!',
+                utab_attendance: 'Attendance',
+                utab_lesson: 'Daily Lesson Log',
+                utab_conduct: 'Conduct Report',
+                att_title: 'Mark Today’s Class Attendance',
+                att_sub: 'Tap Present / Absent / Late next to each student name',
+                present_lbl: 'Present',
+                absent_lbl: 'Absent',
+                late_lbl: 'Late',
+                att_notify_hint: 'Saving sends instant alerts to parents of absent students.',
+                save_notify_btn: 'Save & Notify Parents',
+                lesson_title: 'Record Daily Lesson Topic',
+                subject_lbl: 'Subject',
+                topic_lbl: 'Lesson Covered Today / Homework',
+                add_btn: 'Add Log',
+                recent_lessons: 'Recently Logged Lessons',
+                conduct_title: 'Student Conduct & Behaviour Report',
+                conduct_sub: 'Assign appreciation badges or remarks to students with one tap',
+                family_portal_tag: 'Parent Portal • Siblings Linked',
+                parent_welcome: 'Parent: Abdul Kareem Haji (Kondotty)',
+                selected_lbl: 'Active',
+                switch_lbl: 'Switch',
+                ptab_overview: 'Progress & Rank',
+                ptab_fees: 'Family Fee & Receipt',
+                ptab_quiz: '5-Min Online Quiz',
+                ptab_routine: 'Timetable & PDF Papers',
+                att_rate_lbl: 'Attendance',
+                class_rank_lbl: 'Class Rank',
+                conduct_grade_lbl: 'Conduct Grade',
+                exam_marks_title: 'Half-Yearly Exam Marks',
+                toppers_title: 'Class Toppers Leaderboard',
+                family_fee_badge: 'Family Fee Option (Combined)',
+                family_fee_title: 'Combined Fee & Funds for All Siblings',
+                gpay_btn: 'Pay via Google Pay & Get Receipt',
+                quiz_title: 'Daily Islamic Quiz (5 Minutes)',
+                submit_quiz_btn: 'Submit Quiz Answers',
+                timetable_title: 'Class Timetable & Daily Routine',
+                pdf_papers_title: 'Previous Question Papers (PDF Download)',
+                kpi_students: 'Total Students',
+                kpi_att: 'Today’s Attendance',
+                kpi_fee: 'Monthly Collection',
+                kpi_pending: 'Pending Funds',
+                staff_status_title: 'Ustads Live Class & Duty Status',
+                funds_report_title: 'Special Funds Collection Report',
+                notice_pub_title: 'Publish Live Notice Board Alert',
+                notice_pub_sub: 'Type an announcement below to update the live top ticker instantly.',
+                publish_btn: 'Publish Live Announcement',
+                cta_title: 'Want This Smart System for Your Madrasa?'
+            }
+        };
+
+        // --- 3. STATE MANAGEMENT ---
+        let currentLang = 'ml';
+        let activeUstadIdx = 0;
+        let activeSiblingIdx = 0;
+        let quizSeconds = 300;
+        let quizInterval = null;
+        let selectedQuizAnswers = {};
+
+        // --- 4. INITIALIZATION ---
+        window.onload = function () {
+            lucide.createIcons();
+            renderUstadPills();
+            renderActiveUstadView();
+            renderLessonLogs();
+            selectStudent(0);
+            renderQuiz();
+            renderSadrUstads();
+        };
+
+        // --- 5. BILINGUAL LANGUAGE TOGGLE ---
+        function toggleLanguage() {
+            currentLang = currentLang === 'ml' ? 'en' : 'ml';
+            document.getElementById('langToggleLabel').textContent = currentLang === 'ml' ? 'English' : 'മലയാളം';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[currentLang][key]) {
+                    el.textContent = i18n[currentLang][key];
+                }
+            });
+            renderUstadPills();
+            renderActiveUstadView();
+            renderSadrUstads();
+            showToast(currentLang === 'ml' ? 'ഭാഷ മലയാളത്തിലേക്ക് മാറ്റി' : 'Language switched to English');
+        }
+
+        // --- 6. ROLE SWITCHER (Ustad / Parent / Sadr) ---
+        function switchRole(role) {
+            ['ustad', 'parent', 'sadr'].forEach(r => {
+                const view = document.getElementById('view-' + r);
+                const btn = document.getElementById('roleBtn-' + r);
+                if (r === role) {
+                    view.classList.remove('hidden');
+                    btn.className = 'role-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition shadow-sm bg-amber-400 text-emerald-950';
+                } else {
+                    view.classList.add('hidden');
+                    btn.className = 'role-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition bg-emerald-900/90 text-emerald-100 hover:bg-emerald-800 border border-emerald-700/70';
+                }
+            });
+            lucide.createIcons();
+        }
+
+        // --- 7. USTAD PORTAL LOGIC ---
+        function renderUstadPills() {
+            const container = document.getElementById('ustadPillsContainer');
+            container.innerHTML = ustadsData.map((u, idx) => {
+                const isActive = idx === activeUstadIdx;
+                const displayName = currentLang === 'ml' ? u.nameMl : u.nameEn;
+                return `
+                    <button onclick="selectUstad(${idx})" class="flex items-center justify-between p-2.5 rounded-xl border text-left transition ${isActive ? 'border-emerald-700 bg-emerald-50 shadow-sm ring-1 ring-emerald-700' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+                        <div>
+                            <p class="font-bold text-xs sm:text-sm ${isActive ? 'text-emerald-950' : 'text-slate-700'}">${displayName}</p>
+                            <p class="text-[11px] font-semibold ${isActive ? 'text-emerald-700' : 'text-slate-500'}">${u.classLabel} • ${u.subject}</p>
+                        </div>
+                        <span class="w-2.5 h-2.5 rounded-full ${isActive ? 'bg-emerald-600' : 'bg-slate-300'}"></span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectUstad(idx) {
+            activeUstadIdx = idx;
+            renderUstadPills();
+            renderActiveUstadView();
+        }
+
+        function renderActiveUstadView() {
+            const u = ustadsData[activeUstadIdx];
+            const displayName = currentLang === 'ml' ? u.nameMl : u.nameEn;
+            document.getElementById('activeUstadBanner').innerHTML = `
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-400 text-emerald-950 font-extrabold flex items-center justify-center text-sm">${u.classLabel.replace('Class ', '')}</div>
+                    <div>
+                        <p class="font-bold text-sm">${displayName} • ${u.classLabel}</p>
+                        <p class="text-xs text-emerald-200">${u.subject} (${u.students.length} വിദ്യാർത്ഥികൾ)</p>
+                    </div>
+                </div>
+                <span class="text-[11px] bg-emerald-950/70 border border-amber-400/40 text-amber-300 px-2.5 py-1 rounded-lg font-semibold">
+                    ${currentLang === 'ml' ? u.statusMl : u.statusEn}
+                </span>
+            `;
+
+            // Render Attendance Rows
+            const attList = document.getElementById('attendanceStudentList');
+            attList.innerHTML = u.students.map((st, sIdx) => `
+                <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <p class="font-bold text-slate-800 text-xs sm:text-sm">${st.name}</p>
+                        <p class="text-[11px] text-slate-500">Adm No: <span class="font-semibold text-emerald-800">${st.adm}</span></p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="setStudentStatus(${sIdx}, 'P')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${st.status === 'P' ? 'bg-emerald-700 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                            ${currentLang === 'ml' ? 'ഹാജർ' : 'Present'}
+                        </button>
+                        <button onclick="setStudentStatus(${sIdx}, 'A')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${st.status === 'A' ? 'bg-rose-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                            ${currentLang === 'ml' ? 'ആബ്സെന്റ്' : 'Absent'}
+                        </button>
+                        <button onclick="setStudentStatus(${sIdx}, 'L')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${st.status === 'L' ? 'bg-amber-500 text-emerald-950 shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                            ${currentLang === 'ml' ? 'ലേറ്റ്' : 'Late'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            updateAttendanceCounters();
+
+            // Render Conduct List
+            const conductList = document.getElementById('conductStudentList');
+            const badges = ['ഖുർആൻ പാരായണം മികച്ചത്', 'കൃത്യനിഷ്ഠ', 'മികച്ച അച്ചടക്കം', 'ശ്രദ്ധിക്കേണ്ടതുണ്ട്'];
+            conductList.innerHTML = u.students.map((st, sIdx) => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <p class="font-bold text-slate-800 text-xs sm:text-sm">${st.name}</p>
+                        <span class="inline-block mt-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${st.badge === 'ശ്രദ്ധിക്കേണ്ടതുണ്ട്' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'}">
+                            ★ ${st.badge}
+                        </span>
+                    </div>
+                    <select onchange="updateConductBadge(${sIdx}, this.value)" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+                        ${badges.map(b => `<option value="${b}" ${st.badge === b ? 'selected' : ''}>${b}</option>`).join('')}
+                    </select>
+                </div>
+            `).join('');
+        }
+
+        function setStudentStatus(sIdx, status) {
+            ustadsData[activeUstadIdx].students[sIdx].status = status;
+            renderActiveUstadView();
+        }
+
+        function updateAttendanceCounters() {
+            const students = ustadsData[activeUstadIdx].students;
+            document.getElementById('countPresent').textContent = students.filter(s => s.status === 'P').length;
+            document.getElementById('countAbsent').textContent = students.filter(s => s.status === 'A').length;
+            document.getElementById('countLate').textContent = students.filter(s => s.status === 'L').length;
+        }
+
+        function saveAttendance() {
+            const u = ustadsData[activeUstadIdx];
+            const absentCount = u.students.filter(s => s.status === 'A').length;
+            showToast(`${u.classLabel} ഹാജർ സേവ് ചെയ്തു! (${absentCount} രക്ഷിതാക്കൾക്ക് അറിയിപ്പ് അയച്ചു)`);
+        }
+
+        function updateConductBadge(sIdx, newBadge) {
+            ustadsData[activeUstadIdx].students[sIdx].badge = newBadge;
+            renderActiveUstadView();
+            showToast('സ്വഭാവ റിപ്പോർട്ട് അപ്‌ഡേറ്റ് ചെയ്തു!');
+        }
+
+        function switchUstadTab(tab) {
+            ['attendance', 'lesson', 'conduct'].forEach(t => {
+                document.getElementById('upanel-' + t).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById('utab-' + t);
+                btn.className = t === tab
+                    ? 'ustad-subtab flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-800 text-white shadow-sm shrink-0'
+                    : 'ustad-subtab flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 shrink-0';
+            });
+        }
+
+        function addLessonLog() {
+            const sub = document.getElementById('lessonSubject').value;
+            const topic = document.getElementById('lessonTopicInput').value.trim();
+            if (!topic) {
+                showToast('ദയവായി പാഠഭാഗം ടൈപ്പ് ചെയ്യുക');
+                return;
+            }
+            const u = ustadsData[activeUstadIdx];
+            lessonLogsData.unshift({
+                ustad: `${u.nameMl} (${u.classLabel})`,
+                subject: sub,
+                topic: topic,
+                time: 'ഇപ്പോൾ'
+            });
+            document.getElementById('lessonTopicInput').value = '';
+            renderLessonLogs();
+            showToast('പാഠഭാഗം വിജയകരമായി രേഖപ്പെടുത്തി!');
+        }
+
+        function renderLessonLogs() {
+            document.getElementById('lessonLogsList').innerHTML = lessonLogsData.map(item => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                    <div>
+                        <span class="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md">${item.subject}</span>
+                        <span class="text-xs font-bold text-slate-700 ml-1">${item.ustad}</span>
+                        <p class="text-xs sm:text-sm font-semibold text-slate-800 mt-1">${item.topic}</p>
+                    </div>
+                    <span class="text-[11px] text-slate-400 font-medium shrink-0">${item.time}</span>
+                </div>
+            `).join('');
+        }
+
+        // --- 8. PARENT / STUDENT PORTAL LOGIC ---
+        function selectStudent(idx) {
+            activeSiblingIdx = idx;
+            const st = siblingsData[idx];
+
+            // Update Sibling Buttons UI
+            [0, 1].forEach(i => {
+                const btn = document.getElementById('sibBtn-' + i);
+                if (i === idx) {
+                    btn.className = 'sib-btn flex items-center justify-between p-3 rounded-xl border-2 border-emerald-700 bg-emerald-50/70 text-left transition';
+                } else {
+                    btn.className = 'sib-btn flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition';
+                }
+            });
+
+            // Update Stats
+            document.getElementById('stAttendancePct').textContent = st.attPct;
+            document.getElementById('stAttendanceDays').textContent = st.attDays;
+            document.getElementById('stClassRank').textContent = st.rank;
+            document.getElementById('stTotalMarks').textContent = st.totalMarks;
+            document.getElementById('stConductBadge').textContent = st.conduct;
+
+            // Marks Breakdown
+            document.getElementById('studentMarksList').innerHTML = st.marks.map(m => `
+                <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span class="text-slate-700">${m.sub}</span>
+                        <span class="text-emerald-800">${m.score} / ${m.max}</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="bg-emerald-600 h-full rounded-full" style="width: ${m.score}%"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Toppers Leaderboard
+            document.getElementById('classToppersList').innerHTML = st.toppers.map(t => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl border ${t.isMe ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200/70'}">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-full font-extrabold text-xs flex items-center justify-center ${t.rank === 1 ? 'bg-amber-400 text-emerald-950' : 'bg-emerald-800 text-white'}">#${t.rank}</span>
+                        <span class="text-xs font-bold text-slate-800">${t.name}</span>
+                    </div>
+                    <span class="text-xs font-extrabold text-emerald-800">${t.marks}</span>
+                </div>
+            `).join('');
+        }
+
+        function switchParentTab(tab) {
+            ['overview', 'fees', 'quiz', 'routine'].forEach(t => {
+                document.getElementById('ppanel-' + t).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById('ptab-' + t);
+                btn.className = t === tab
+                    ? 'parent-subtab flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-800 text-white shadow-sm shrink-0'
+                    : 'parent-subtab flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 shrink-0';
+            });
+            if (tab === 'quiz' && !quizInterval) {
+                startQuizTimer();
+            }
+        }
+
+        // --- 9. 5-MINUTE LOCKED QUIZ LOGIC ---
+        function renderQuiz() {
+            const body = document.getElementById('quizBody');
+            body.innerHTML = quizQuestions.map((item, qIdx) => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <p class="font-bold text-slate-800 text-xs sm:text-sm">${item.q}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${item.options.map((opt, oIdx) => `
+                            <button onclick="selectQuizOption(${qIdx}, ${oIdx})" id="qopt-${qIdx}-${oIdx}" class="qopt-${qIdx} text-left px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-emerald-50 text-xs font-semibold text-slate-700 transition">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectQuizOption(qIdx, oIdx) {
+            selectedQuizAnswers[qIdx] = oIdx;
+            document.querySelectorAll('.qopt-' + qIdx).forEach((btn, idx) => {
+                btn.className = idx === oIdx
+                    ? `qopt-${qIdx} text-left px-3 py-2 rounded-xl border-2 border-emerald-700 bg-emerald-100 text-xs font-bold text-emerald-950 transition`
+                    : `qopt-${qIdx} text-left px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-emerald-50 text-xs font-semibold text-slate-700 transition`;
+            });
+        }
+
+        function startQuizTimer() {
+            quizInterval = setInterval(() => {
+                if (quizSeconds <= 0) {
+                    clearInterval(quizInterval);
+                    submitQuiz();
+                    return;
+                }
+                quizSeconds--;
+                const m = String(Math.floor(quizSeconds / 60)).padStart(2, '0');
+                const s = String(quizSeconds % 60).padStart(2, '0');
+                document.getElementById('quizTimerDisplay').textContent = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function submitQuiz() {
+            clearInterval(quizInterval);
+            let score = 0;
+            quizQuestions.forEach((q, idx) => {
+                if (selectedQuizAnswers[idx] === q.ans) score++;
+            });
+            const resBox = document.getElementById('quizResultBox');
+            resBox.classList.remove('hidden');
+            resBox.innerHTML = `
+                <p class="text-xs font-extrabold uppercase text-amber-800">QUIZ COMPLETED!</p>
+                <p class="text-xl font-extrabold text-emerald-950">നിങ്ങളുടെ സ്കോർ: ${score} / ${quizQuestions.length}</p>
+                <p class="text-xs text-slate-700">മികച്ച പ്രകടനം! ക്ലാസ് ക്വിസ് ലീഡർബോർഡിലേക്ക് മാർക്ക് ചേർത്തിട്ടുണ്ട്.</p>
+            `;
+            showToast(`ക്വിസ് പൂർത്തിയായി! സ്കോർ: ${score}/${quizQuestions.length}`);
+        }
+
+        // --- 10. SADR USTAD / ADMIN VIEW LOGIC ---
+        function renderSadrUstads() {
+            document.getElementById('sadrUstadGrid').innerHTML = ustadsData.map(u => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="relative w-3 h-3 rounded-full bg-emerald-500 pulse-dot ml-1"></div>
+                        <div>
+                            <p class="font-bold text-slate-800 text-xs sm:text-sm">${currentLang === 'ml' ? u.nameMl : u.nameEn}</p>
+                            <p class="text-[11px] text-slate-500">${u.classLabel} • ${u.subject}</p>
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">
+                        ${currentLang === 'ml' ? 'ക്ലാസിൽ സജീവം' : 'Active'}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function publishNotice() {
+            const val = document.getElementById('noticeInput').value.trim();
+            if (!val) {
+                showToast('ദയവായി അറിയിപ്പ് ടൈപ്പ് ചെയ്യുക');
+                return;
+            }
+            document.getElementById('liveNoticeText').textContent = val;
+            document.getElementById('noticeInput').value = '';
+            showToast('അറിയിപ്പ് പോർട്ടലിൽ തത്സമയം പ്രസിദ്ധീകരിച്ചു!');
+        }
+
+        // --- 11. MODALS & PAYMENT FLOW ---
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+        }
+        function setLoginType(type) {
+            const isParent = type === 'parent';
+            document.getElementById('ltype-parent').className = isParent ? 'py-2 rounded-lg bg-white text-emerald-900 shadow-sm' : 'py-2 rounded-lg text-slate-600';
+            document.getElementById('ltype-ustad').className = !isParent ? 'py-2 rounded-lg bg-white text-emerald-900 shadow-sm' : 'py-2 rounded-lg text-slate-600';
+            document.getElementById('loginFieldLabel').textContent = isParent ? 'അഡ്മിഷൻ നമ്പർ (Admission No.)' : 'ഉസ്താദ് മൊബൈൽ നമ്പർ / PIN';
+            document.getElementById('loginInputVal').value = isParent ? '1042' : 'USTAD-01';
+        }
+        function simulateLogin() {
+            const val = document.getElementById('loginInputVal').value;
+            closeModal('loginModal');
+            if (val.toUpperCase().includes('USTAD')) {
+                switchRole('ustad');
+                showToast('മുഹമ്മദ് സഖാഫി ഉസ്താദ് പോർട്ടലിലേക്ക് പ്രവേശിച്ചു');
+            } else {
+                switchRole('parent');
+                showToast('മുഹമ്മദ് അനസ് (Adm: 1042) പ്രൊഫൈലിലേക്ക് പ്രവേശിച്ചു');
+            }
+        }
+
+        function openGpayModal() {
+            document.getElementById('gpayModal').classList.remove('hidden');
+        }
+        function completeGpayPayment() {
+            closeModal('gpayModal');
+            document.getElementById('payActionBox').classList.add('hidden');
+            document.getElementById('paidReceiptBanner').classList.remove('hidden');
+            document.getElementById('feeStatusPill').className = 'bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1.5 rounded-xl text-xs font-bold';
+            document.getElementById('feeStatusPill').textContent = 'ഫീസ് അടച്ചു പൂർത്തിയായി (₹850 PAID)';
+            document.getElementById('feeDueDot').classList.add('hidden');
+            showToast('₹850 Google Pay വഴി വിജയകരമായി അടച്ചു!');
+            openReceiptModal();
+        }
+        function openReceiptModal() {
+            document.getElementById('receiptModal').classList.remove('hidden');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // --- 12. TOAST HELPER ---
+        let toastTimeout;
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMsg').textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
